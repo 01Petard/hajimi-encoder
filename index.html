@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="msvalidate.01" content="85D37F926CECD38428CB8B952A1027E4">
+    <meta name="theme-color" content="#FDFCFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#171417" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="resources/fonts/zcool-kuaile-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="resources/fonts/zcool-kuaile-chinese-simplified-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="icon" href="resources/favicon.jpg" type="image/x-icon">
@@ -14,64 +18,89 @@
     <meta name='description' content='哈基米加密器，一个能将普通文本加密为哈基米的工具。'>
 </head>
 <body>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <i class="fas fa-sun" aria-hidden="true"></i>
+    </button>
     <div class="wrapper">
-        <div class="container">
-            <h1>哈基米加密解密工具</h1>
-            <p>人言：</p>
-            <div class="textarea-container">
-                <textarea id="inputText" placeholder="请输入文本..."></textarea>
-                <button class="copy-btn" onclick="copyToClipboard('inputText', this)">复制</button>
-                <div id="toast-input" class="toast">已复制到剪贴板</div>
+        <div class="profile-card">
+            <img src="resources/avatar.jpg" alt="头像" class="avatar">
+            <div class="profile-info">
+                <h2>01Petard</h2>
+                <p>你还在为不会说曼波语而烦恼吗？快来试试哈基米加密解密工具吧！</p>
+                <div class="profile-links">
+                    <a href="https://github.com/01Petard/" target="_blank" rel="noopener">
+                        <img src="resources/hajimi-encoder-blue.svg" alt="Hajimi Encryptor 开源徽标" class="open-source-icon">
+                    </a>
+                    <div class="social-icons">
+                        <a href="https://github.com/01Petard/" target="_blank" rel="noopener" class="github" title="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="https://www.bugstack.icu/" target="_blank" rel="noopener" class="blog" title="Blog">
+                            <i class="fa-brands fa-blogger"></i>
+                        </a>
+                        <a href="https://space.bilibili.com/12764212/" target="_blank" rel="noopener" class="bilibili" title="Bilibili">
+                            <i class="fa-brands fa-bilibili"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
+        </div>
+        <div class="container">
+            <header class="hero">
+                <h1>哈基米加密解密工具</h1>
+                <p class="hero-tagline">曼波~ 曼波~</p>
+            </header>
+            <p class="section-label">人言：</p>
+            <div class="textarea-container">
+                <textarea id="inputText" placeholder="输入人言，例如：今天也要加油鸭！"></textarea>
+                <button class="copy-btn" onclick="copyToClipboard('inputText', this)">复制</button>
+                <div id="toast-input" class="toast" role="status"><i class="fas fa-check" aria-hidden="true"></i>已复制到剪贴板</div>
+            </div>
+            <div class="char-count" id="charCountInput" aria-live="polite"></div>
 
             <div class="button-group">
-                <button onclick="encryptText()">加密</button>
-                <button onclick="decryptText()">解密</button>
+                <button id="encryptBtn" class="btn btn-primary" onclick="encryptText()">加密</button>
+                <button class="btn btn-secondary" onclick="decryptText()">解密</button>
+                <button class="btn btn-ghost btn-icon" type="button" onclick="swapTexts()" aria-label="交换输入与输出" title="交换输入与输出">
+                    <i class="fas fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                </button>
+                <button class="btn btn-ghost btn-icon" type="button" onclick="clearAll()" aria-label="清空输入输出" title="清空输入输出">
+                    <i class="fas fa-eraser" aria-hidden="true"></i>
+                </button>
             </div>
 
             <div class="input-group">
                 <div class="input-block">
-                    <div class="label">编码字符</div>
-                    <input id="encoderType" placeholder="哈基米"></input>
-                    <div class="icon" id="encoderTypeIcon"><i class="fas fa-info-circle"></i></div>
+                    <div class="input-block-header">
+                        <label class="label" for="encoderType">编码字符</label>
+                        <button type="button" class="icon" id="encoderTypeIcon" aria-label="查看编码字符说明">
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <input id="encoderType" placeholder="哈基米">
                 </div>
                 <div class="input-block" id="privateKeyContainer">
-                    <div class="label">私钥</div>
-                    <input  id="privateKey" placeholder="Warma10032">
-                    <div class="icon" id="privateKeyIcon"><i class="fas fa-info-circle"></i></div>
+                    <div class="input-block-header">
+                        <label class="label" for="privateKey">私钥</label>
+                        <button type="button" class="icon" id="privateKeyIcon" aria-label="查看私钥说明">
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <input id="privateKey" placeholder="Warma10032">
                 </div>
-            </div> 
+            </div>
 
-            <p>曼波语：</p>
+            <p class="section-label">曼波语：</p>
             <div class="textarea-container">
-                <textarea id="outputText" placeholder="加密后的文本将显示在这里..."></textarea>
+                <textarea id="outputText" placeholder="加密后的曼波语密文将显示在这里"></textarea>
                 <button class="copy-btn" onclick="copyToClipboard('outputText', this)">复制</button>
-                <div id="toast-output" class="toast">已复制到剪贴板</div>
+                <div id="toast-output" class="toast" role="status"><i class="fas fa-check" aria-hidden="true"></i>已复制到剪贴板</div>
             </div>
+            <div class="char-count" id="charCountOutput" aria-live="polite"></div>
 
-            <p id="error"></p>
+            <p id="error" class="error-box" role="alert"></p>
         </div>
 
-        <div class="profile-card">
-            <img src="resources/avatar.jpg" alt="头像" class="avatar">
-            <h2>01Petard</h2>
-            <p>你还在为不会说曼波语而烦恼吗？快来试试哈基米加密解密工具吧！</p>
-            <p>仅供娱乐🥰</p>
-<!--            <a href="https://github.com/01Petard/" target="_blank">-->
-<!--                <img src="resources/hajimi-encoder-blue.svg" alt="开源徽标" class="open-source-icon">-->
-<!--            </a>-->
-            <div class="social-icons">
-                <a href="https://github.com/01Petard/" target="_blank" class="github" title="GitHub">
-                    <i class="fab fa-github"></i>
-                </a>
-                <a href="https://www.bugstack.icu/" target="_blank" class="blog" title="Blog">
-                    <i class="fa-brands fa-blogger"></i>
-                </a>
-                <a href="https://space.bilibili.com/12764212/" target="_blank" class="bilibili" title="Bilibili">
-                    <i class="fa-brands fa-bilibili"></i>
-                </a>
-            </div>
-        </div>
     </div>
     <script src="js/script.js"></script>
 </body>

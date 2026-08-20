@@ -201,6 +201,16 @@ function encryptText() {
         // 如果输入框为空，不进行任何操作
         return;
     }
+    // 加密按钮进入忙碌状态（纯视觉反馈，非异步）
+    var btn = document.getElementById('encryptBtn');
+    var label = btn.textContent;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+        btn.classList.add('is-busy');
+        btn.setAttribute('aria-busy', 'true');
+        btn.textContent = '加密中...';
+    }
+    var encryptSuccess = false;
     try{
         let encoderType = document.getElementById('encoderType').value;
         if (encoderType.length == 0){
@@ -219,10 +229,27 @@ function encryptText() {
         let shiftArray = generateShiftArrayFromPrivateKey(privateKey, inputText.length); // 根据私钥生成移位数组
         let encodedText = encodeHajiami(inputText, 3, mapping, shiftArray); // 加密
         document.getElementById('outputText').value = encodedText;
-        document.getElementById('error').innerText = '';
+        encryptSuccess = true;
+        setError('');
     } catch (error) {
-        document.getElementById('error').innerText = '加密失败: ' + error.message;
-    } 
+        setError('加密失败: ' + error.message);
+    }
+    // 恢复按钮状态并做成功反馈
+    if (!reduceMotion) {
+        setTimeout(function() {
+            btn.classList.remove('is-busy');
+            btn.setAttribute('aria-busy', 'false');
+            btn.textContent = label;
+        }, 260);
+        if (encryptSuccess) {
+            var outputTextarea = document.getElementById('outputText');
+            outputTextarea.classList.add('flash');
+            setTimeout(function() {
+                outputTextarea.classList.remove('flash');
+            }, 500);
+        }
+    }
+    updateCharCounts();
 }
 
 // 解密文本
@@ -250,10 +277,11 @@ function decryptText() {
         let shiftArray = generateShiftArrayFromPrivateKey(privateKey, inputText.length); // 根据私钥生成移位数组
         let decodedText = decodeHajiami(inputText, 3, reverse_mapping, shiftArray); // 解密
         document.getElementById('inputText').value = decodedText;
-        document.getElementById('error').innerText = '';
+        setError('');
     } catch (error) {
-        document.getElementById('error').innerText = '解密失败: ' + error.message;
+        setError('解密失败: ' + error.message);
     }
+    updateCharCounts();
 }
 
 // 复制到剪贴板
@@ -304,3 +332,111 @@ tippy('#encoderTypeIcon', {
     placement: 'top', // 工具提示位置（顶部）
     arrow: true, // 显示箭头
 });
+
+/* ==========================================================================
+   界面增强：主题切换 / 字符计数 / 交换 / 清空 / 快捷键
+   注意：不覆盖 window.onload（立绘随机选图依赖它），初始化直接调用
+   ========================================================================== */
+
+var THEME_KEY = 'hajimi-theme';
+
+// 读取本地保存的主题（light / dark / null=跟随系统）
+function getSavedTheme() {
+    try {
+        return localStorage.getItem(THEME_KEY);
+    } catch (e) {
+        return null;
+    }
+}
+
+// 当前实际生效的是否深色
+function isDarkEffective() {
+    var saved = getSavedTheme();
+    if (saved) {
+        return saved === 'dark';
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+// 切换主题按钮的图标：深色时显示太阳，浅色时显示月亮
+function updateThemeIcon() {
+    var icon = document.querySelector('#themeToggle i');
+    if (icon) {
+        icon.className = isDarkEffective() ? 'fas fa-sun' : 'fas fa-moon';
+    }
+}
+
+// 应用主题：saved 为 null 时移除 data-theme 跟随系统
+function applyTheme(saved) {
+    if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    updateThemeIcon();
+}
+
+// 手动切换主题并持久化
+function toggleTheme() {
+    var next = isDarkEffective() ? 'light' : 'dark';
+    try {
+        localStorage.setItem(THEME_KEY, next);
+    } catch (e) {}
+    applyTheme(next);
+}
+
+// 显示/隐藏错误框（空字符串隐藏）
+function setError(message) {
+    var errorEl = document.getElementById('error');
+    errorEl.textContent = message;
+    errorEl.classList.toggle('show', message !== '');
+}
+
+// 更新两个输入框的字符计数
+function updateCharCounts() {
+    var inputCount = document.getElementById('inputText').value.length;
+    var outputCount = document.getElementById('outputText').value.length;
+    document.getElementById('charCountInput').textContent = '人言 ' + inputCount + ' 字';
+    document.getElementById('charCountOutput').textContent = '曼波语 ' + outputCount + ' 字';
+}
+
+// 交换输入与输出
+function swapTexts() {
+    var input = document.getElementById('inputText');
+    var output = document.getElementById('outputText');
+    var temp = input.value;
+    input.value = output.value;
+    output.value = temp;
+    setError('');
+    updateCharCounts();
+}
+
+// 清空输入输出
+function clearAll() {
+    document.getElementById('inputText').value = '';
+    document.getElementById('outputText').value = '';
+    setError('');
+    updateCharCounts();
+    document.getElementById('inputText').focus();
+}
+
+// 初始化：主题按钮、输入监听、Ctrl/Cmd+Enter 快捷键、字符计数
+(function initEnhancements() {
+    var themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+    }
+    applyTheme(getSavedTheme());
+    document.getElementById('inputText').addEventListener('input', updateCharCounts);
+    document.getElementById('outputText').addEventListener('input', updateCharCounts);
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            var activeId = document.activeElement ? document.activeElement.id : '';
+            if (activeId === 'inputText' || activeId === 'outputText') {
+                e.preventDefault();
+                encryptText();
+            }
+        }
+    });
+    updateCharCounts();
+})();
