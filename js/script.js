@@ -338,53 +338,6 @@ tippy('#encoderTypeIcon', {
    注意：不覆盖 window.onload（立绘随机选图依赖它），初始化直接调用
    ========================================================================== */
 
-var THEME_KEY = 'hajimi-theme';
-
-// 读取本地保存的主题（light / dark / null=跟随系统）
-function getSavedTheme() {
-    try {
-        return localStorage.getItem(THEME_KEY);
-    } catch (e) {
-        return null;
-    }
-}
-
-// 当前实际生效的是否深色
-function isDarkEffective() {
-    var saved = getSavedTheme();
-    if (saved) {
-        return saved === 'dark';
-    }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
-// 切换主题按钮的图标：深色时显示太阳，浅色时显示月亮
-function updateThemeIcon() {
-    var icon = document.querySelector('#themeToggle i');
-    if (icon) {
-        icon.className = isDarkEffective() ? 'fas fa-sun' : 'fas fa-moon';
-    }
-}
-
-// 应用主题：saved 为 null 时移除 data-theme 跟随系统
-function applyTheme(saved) {
-    if (saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-    } else {
-        document.documentElement.removeAttribute('data-theme');
-    }
-    updateThemeIcon();
-}
-
-// 手动切换主题并持久化
-function toggleTheme() {
-    var next = isDarkEffective() ? 'light' : 'dark';
-    try {
-        localStorage.setItem(THEME_KEY, next);
-    } catch (e) {}
-    applyTheme(next);
-}
-
 // 显示/隐藏错误框（空字符串隐藏）
 function setError(message) {
     var errorEl = document.getElementById('error');
@@ -420,13 +373,8 @@ function clearAll() {
     document.getElementById('inputText').focus();
 }
 
-// 初始化：主题按钮、输入监听、Ctrl/Cmd+Enter 快捷键、字符计数
+// 初始化：输入监听、Ctrl/Cmd+Enter 快捷键、字符计数
 (function initEnhancements() {
-    var themeToggle = document.getElementById('themeToggle');
-    if (themeToggle) {
-        themeToggle.addEventListener('click', toggleTheme);
-    }
-    applyTheme(getSavedTheme());
     document.getElementById('inputText').addEventListener('input', updateCharCounts);
     document.getElementById('outputText').addEventListener('input', updateCharCounts);
     document.addEventListener('keydown', function(e) {

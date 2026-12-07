@@ -18,41 +18,20 @@
     <meta name='description' content='哈基米加密器，一个能将普通文本加密为哈基米的工具。'>
 </head>
 <body>
-    <button id="themeToggle" class="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
-        <i class="fas fa-sun" aria-hidden="true"></i>
-    </button>
     <div class="wrapper">
-        <div class="profile-card">
-            <img src="resources/avatar.jpg" alt="头像" class="avatar">
-            <div class="profile-info">
-                <h2>01Petard</h2>
-                <p>你还在为不会说曼波语而烦恼吗？快来试试哈基米加密解密工具吧！</p>
-                <div class="profile-links">
-                    <a href="https://github.com/01Petard/hajimi-encoder" target="_blank" rel="noopener">
-                        <img src="resources/hajimi-encoder-blue.svg" alt="Hajimi Encryptor 开源徽标" class="open-source-icon">
-                    </a>
-                    <div class="social-icons">
-                        <a href="https://github.com/01Petard/" target="_blank" rel="noopener" class="github" title="GitHub">
-                            <i class="fab fa-github"></i>
-                        </a>
-                        <a href="https://www.bugstack.icu/" target="_blank" rel="noopener" class="blog" title="Blog">
-                            <i class="fa-brands fa-blogger"></i>
-                        </a>
-                        <a href="https://space.bilibili.com/12764212/" target="_blank" rel="noopener" class="bilibili" title="Bilibili">
-                            <i class="fa-brands fa-bilibili"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
         <div class="container">
             <header class="hero">
-                <h1>哈基米加密解密工具</h1>
+                <div class="hero-title">
+                    <h1>哈基米加密解密工具</h1>
+                    <a href="https://github.com/01Petard/hajimi-encoder" target="_blank" rel="noopener" class="project-link" title="仓库地址" aria-label="仓库地址">
+                        <i class="fas fa-link" aria-hidden="true"></i>
+                    </a>
+                </div>
                 <p class="hero-tagline">曼波~ 曼波~</p>
             </header>
             <p class="section-label">人言：</p>
             <div class="textarea-container">
-                <textarea id="inputText" placeholder="输入人言，例如：今天也要加油鸭！"></textarea>
+                <textarea id="inputText" placeholder="你还在为不会说曼波语而烦恼吗？快来试试哈基米加密解密工具吧！输入人言，例如：我要吃蜂蜜！"></textarea>
                 <button class="copy-btn" onclick="copyToClipboard('inputText', this)">复制</button>
                 <div id="toast-input" class="toast" role="status"><i class="fas fa-check" aria-hidden="true"></i>已复制到剪贴板</div>
             </div>
@@ -86,7 +65,7 @@
                             <i class="fas fa-info-circle" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <input id="privateKey" placeholder="Warma10032">
+                    <input id="privateKey" placeholder="01Petard">
                 </div>
             </div>
 
@@ -101,6 +80,23 @@
             <p id="error" class="error-box" role="alert"></p>
         </div>
 
+        <div class="profile-card">
+            <img src="resources/avatar.jpg" alt="头像" class="avatar">
+            <div class="profile-info">
+                <h2>01Petard</h2>
+                <p>你还在为不会说曼波语而烦恼吗？快来试试哈基米加密解密工具吧！</p>
+                <div class="profile-links">
+                    <div class="social-icons">
+                        <a href="https://github.com/01Petard/hajimi-encoder" target="_blank" rel="noopener" class="github" title="GitHub 仓库" aria-label="GitHub 仓库">
+                            <i class="fab fa-github" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://space.bilibili.com/12764212/" target="_blank" rel="noopener" class="bilibili" title="B站" aria-label="B站">
+                            <i class="fa-brands fa-bilibili" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     <script src="js/script.js"></script>
 </body>
