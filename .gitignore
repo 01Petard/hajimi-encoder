@@ -1,30 +1,51 @@
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS files
+node_modules
+.env*
+.pnpm-store
 .DS_Store
-Thumbs.db
+dist
+dist-ssr
+*.local
+.eslintcache
+.stylelintcache
+report.html
+#*.docx
+local_docs
+local_data
+vite.config.*.timestamp*
 
-# Node.js
-node_modules/
+# Claude Code 本地配置
+.claude/settings.local.json
+.superpowers
+
+# Git worktrees
+.worktrees
+
+yarn.lock
 npm-debug.log*
-yarn-debug.log*
+.pnpm-error.log*
+.pnpm-debug.log
+tests/**/coverage/
 
-# Build outputs
-dist/
-build/
+# Editor directories and files
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+tsconfig.tsbuildinfo
 
-# Environment
-.env
-.env.local
 
-# Logs
-logs/
-*.log
+.vscode/
+.claude
+.codex
+.opencode
+.claw
+openspec
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+.impeccable
+output
 
-# Coverage
-coverage/
+.openidea
+.codebuddy
+.workbuddy
